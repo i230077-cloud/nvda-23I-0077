@@ -16,6 +16,7 @@ services:
       MLFLOW_TRACKING_URI: http://mlflow:5000
     volumes:
       - ./data/nvda.csv:/data/nvda.csv:ro
+      - ./data/nvda.csv:/app/data/nvda.csv:ro  # lets `make test` run inside the container
       - evidence:/evidence
       - models:/models
     depends_on: [mlflow]

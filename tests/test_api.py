@@ -48,3 +48,26 @@ def test_model_reloads_from_disk_after_restart(offline_agent):
     v = agent.store.version
     again = Agent(st)  # fresh process, same volumes
     assert again.store.ready and again.store.version == v
+
+
+def test_webhook_subscription_and_delivery(offline_agent):
+    from src.notify import Notifier
+    agent, st = offline_agent
+    sent = []
+
+    class R:
+        status_code = 200
+    agent.notifier = Notifier(st.evidence_path, post=lambda url, **kw: sent.append((url, kw["json"])) or R(),
+                              allow_private=False)
+    c = TestClient(create_app(agent, start_background=False))
+    assert c.get("/").status_code == 200 and "Get notified" in c.get("/").text
+    for bad in ("ftp://x.com/h", "http://127.0.0.1:9/h", "http://169.254.169.254/x", "notaurl"):
+        assert c.post("/subscribe", json={"url": bad}).status_code == 400
+    agent.notifier.allow_private = True
+    assert c.post("/subscribe", json={"url": "http://hook.test/h"}).json()["subscribers"] == 1
+    agent.notifier.publish({"status": "PREDICTED"}, wait=True)
+    assert sent[-1] == ("http://hook.test/h", {"event": "prediction", "data": {"status": "PREDICTED"}})
+    assert c.request("DELETE", "/subscribe", json={"url": "http://hook.test/h"}).json() == {"unsubscribed": True}
+    n = len(sent)
+    agent.notifier.publish({"status": "PREDICTED"}, wait=True)
+    assert len(sent) == n

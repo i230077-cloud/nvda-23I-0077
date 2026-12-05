@@ -14,10 +14,13 @@ MATURED = Gauge("nvda_matured_labels", "Matured prediction outcomes seen")
 EVENTS = Counter("nvda_events_processed_total", "Replay events processed")
 MODEL_INFO = Gauge("nvda_model_info", "Currently serving model", ["version"])
 LAST_PROB = Gauge("nvda_last_probability_up", "Most recent probability_up")
+NOTIFICATIONS = Counter("nvda_notifications_total", "Customer webhook notifications", ["outcome"])
 EVIDENCE_FAILURES = Counter("nvda_evidence_failures_total", "Failed central evidence deliveries")
 
 for s in ("PREDICTED", "ABSTAINED"):
     PREDICTIONS.labels(s)
+for o in ("delivered", "failed"):
+    NOTIFICATIONS.labels(o)
 for o in ("promoted", "rejected", "failed"):
     RETRAINS.labels(o)
 DRIFT.set(0)

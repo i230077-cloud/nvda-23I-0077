@@ -156,4 +156,16 @@ Kept in sync with `git log`; each phase is committed separately. `git log --onel
 | f81ca83 | evidence: archive serving model artifact (SHA-256 matches manifest); mark *.joblib binary |
 | k8s | bonus: `k8s/nvda.yaml` (PVC, Deployment with probes, Service) demonstrated on minikube, output in `evidence/k8s_minikube/` |
 | rehearsal 2 | `evidence/replay_rehearsal2/`: fresh-state replay, 45/45 accepted, all 9 Grafana panels populated |
+| notify | optional customer webhooks: `GET /` page with a "Get notified" popup, `POST/DELETE /subscribe`; every submitted prediction is POSTed to subscribers (`src/notify.py`) |
 | (final) | docs: final commit table and release notes (tagged `v1.0`) |
+
+## Optional: get notified by webhook
+Open `http://<host>:8000/` and press **Get notified**, or call the API:
+
+    curl -X POST http://<host>:8000/subscribe -H 'content-type: application/json' -d '{"url":"https://example.com/hook"}'
+    curl -X DELETE http://<host>:8000/subscribe -H 'content-type: application/json' -d '{"url":"https://example.com/hook"}'
+
+Each accepted prediction is POSTed as `{"event":"prediction","data":<envelope>}` (a `subscribed` test message is sent on signup). Delivery is
+background, 5 s timeout, one retry, never blocks the agent; outcomes are counted in `nvda_notifications_total{outcome}`. Subscribers persist in
+`/evidence/subscribers.json`. Safety: only public http(s) hosts are accepted (loopback/private/link-local rejected, redirects not followed),
+max 20 subscribers. Set `NOTIFY_ALLOW_PRIVATE=1` for local testing only.

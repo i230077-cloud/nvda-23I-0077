@@ -15,6 +15,7 @@ from . import drift, lifecycle, metrics, train
 from .client import MarketClient
 from .data import COLUMNS, canonical_sha256, validate_bars
 from .evidence import Evidence, utcnow
+from .notify import Notifier
 from .features import FEATURES, make_features
 
 MIN_HISTORY = 40
@@ -34,6 +35,7 @@ class Agent:
         self.retrain_async = retrain_async
         self.ev = Evidence(settings.evidence_path, settings.roll_no,
                            settings.session_id if settings.data_mode == "replay" else "offline")
+        self.notifier = Notifier(settings.evidence_path)
         self.store = store or lifecycle.ModelStore(settings.model_dir)
         self.client = client or (MarketClient(settings.market_api_url, settings.market_api_token)
                                  if settings.data_mode == "replay" else None)
@@ -92,6 +94,7 @@ class Agent:
         self.status_state = "idle"
         if self.s.data_mode == "offline" and self.s.dataset_path and not self.state["last_envelope"]:
             self.decide(pd.read_csv(self.s.dataset_path).to_dict("records"), None, None, None)
+            self.notifier.publish(self.state["last_envelope"])
 
     # ---------- decision ----------
     def _merge_history(self, valid_df):
@@ -280,6 +283,7 @@ class Agent:
                 recs["receipt"] = receipt
                 self.state["last_receipt_id"] = receipt["receipt_id"]
                 metrics.PREDICTIONS.labels(payload["status"]).inc()
+                self.notifier.publish(payload)
                 self.emit(event_id, "SUBMIT", "ACCEPTED", {"receipt_id": receipt["receipt_id"], "attempt": attempt,
                                                            "http_status": status})
                 self._save()

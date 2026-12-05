@@ -5,5 +5,4 @@ __pycache__/
 .pytest_cache/
 mlruns/
 mlflow.db
-/data/nvda.csv
 /models/

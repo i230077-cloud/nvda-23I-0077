@@ -14,18 +14,8 @@ from .config import Settings
 PAGE = '''<!doctype html><meta charset=utf-8><title>NVDA predictions</title>
 <body style="font-family:system-ui;max-width:40rem;margin:3rem auto">
 <h1>NVDA Market Intelligence</h1><p>Latest prediction: <code id=p>loading...</code></p>
-<button id=b>Get notified</button>
-<dialog id=d><form method=dialog><h3>Get each prediction by webhook</h3>
-<p>Enter a public http(s) URL. We POST every prediction to it as JSON.</p>
-<input id=u type=url placeholder="https://example.com/hook" size=40 required>
-<p id=m></p><button value=ok id=s>Subscribe</button> <button id=x type=button>Unsubscribe</button> <button value=c>Close</button>
-</form></dialog><script>
-const $=i=>document.getElementById(i);
-fetch('/prediction/latest').then(r=>r.json()).then(j=>$('p').textContent=j.status+' '+(j.direction||'')+' p(up)='+(j.probability_up??'-')).catch(()=>$('p').textContent='none yet');
-$('b').onclick=()=>$('d').showModal();
-async function call(method){const r=await fetch('/subscribe',{method,headers:{'content-type':'application/json'},body:JSON.stringify({url:$('u').value})});
-const j=await r.json();$('m').textContent=r.ok?(method=='POST'?'Subscribed. A test notification was sent.':'Unsubscribed.'):(j.detail||'failed');}
-$('s').onclick=e=>{e.preventDefault();call('POST')};$('x').onclick=()=>call('DELETE');
+<script>
+fetch('/prediction/latest').then(r=>r.json()).then(j=>document.getElementById('p').textContent=j.status+' '+(j.direction||'')+' p(up)='+(j.probability_up??'-')).catch(()=>document.getElementById('p').textContent='none yet');
 </script>'''
 
 

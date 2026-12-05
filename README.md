@@ -99,7 +99,7 @@ counters 0). Redacted procedure and counters: [evidence/alert_delivery.md](evide
 `http://localhost:9093/metrics`; active alerts: `http://localhost:9093/api/v2/alerts`.
 
 ## Live deployment (Azure VM, Central India)
-Student API: **http://20.204.2.138:8000** (`/health`, `/ready`, `/prediction/latest`, `/agent/status`, `/metrics`, `/` with the "Get notified" popup).
+Student API: **http://20.204.2.138:8000** (`/health`, `/ready`, `/prediction/latest`, `/agent/status`, `/metrics`).
 The VM runs the full compose stack from the CI-published image `ghcr.io/i230077-cloud/nvda-23i-0077:latest` (a `compose.override.yaml` on the VM
 swaps `build` for `image`, because building on the VM failed on pip/pypi timeouts). Only port 8000 is public; Grafana/Prometheus/MLflow are reachable by SSH tunnel.
 Verified 2026-12-05: `/ready` -> `{"ready":true}`, `/prediction/latest` returns a `PREDICTED` envelope. Teardown after grading: `az group delete -n nvda-rg2 --yes --no-wait`.
@@ -162,11 +162,11 @@ Kept in sync with `git log`; each phase is committed separately. `git log --onel
 | f81ca83 | evidence: archive serving model artifact (SHA-256 matches manifest); mark *.joblib binary |
 | k8s | bonus: `k8s/nvda.yaml` (PVC, Deployment with probes, Service) demonstrated on minikube, output in `evidence/k8s_minikube/` |
 | rehearsal 2 | `evidence/replay_rehearsal2/`: fresh-state replay, 45/45 accepted, all 9 Grafana panels populated |
-| notify | optional customer webhooks: `GET /` page with a "Get notified" popup, `POST/DELETE /subscribe`; every submitted prediction is POSTed to subscribers (`src/notify.py`) |
+| notify | optional customer webhooks: `POST/DELETE /subscribe`; every submitted prediction is POSTed to subscribers (`src/notify.py`) |
 | (final) | docs: final commit table and release notes (tagged `v1.0`) |
 
 ## Optional: get notified by webhook
-Open `http://<host>:8000/` and press **Get notified**, or call the API:
+Call the API:
 
     curl -X POST http://<host>:8000/subscribe -H 'content-type: application/json' -d '{"url":"https://example.com/hook"}'
     curl -X DELETE http://<host>:8000/subscribe -H 'content-type: application/json' -d '{"url":"https://example.com/hook"}'

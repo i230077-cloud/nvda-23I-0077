@@ -60,7 +60,7 @@ def test_webhook_subscription_and_delivery(offline_agent):
     agent.notifier = Notifier(st.evidence_path, post=lambda url, **kw: sent.append((url, kw["json"])) or R(),
                               allow_private=False)
     c = TestClient(create_app(agent, start_background=False))
-    assert c.get("/").status_code == 200 and "Get notified" in c.get("/").text
+    assert c.get("/").status_code == 200 and "Get notified" not in c.get("/").text
     for bad in ("ftp://x.com/h", "http://127.0.0.1:9/h", "http://169.254.169.254/x", "notaurl"):
         assert c.post("/subscribe", json={"url": bad}).status_code == 400
     agent.notifier.allow_private = True

@@ -1,0 +1,13 @@
+pandas
+numpy
+scikit-learn
+scipy
+joblib
+fastapi
+uvicorn
+requests
+httpx
+mlflow
+prometheus_client
+pytest
+dvc

@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import time
+import uuid
 
 import joblib
 import mlflow
@@ -14,7 +15,8 @@ from sklearn.metrics import accuracy_score, balanced_accuracy_score, brier_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from .data import file_sha256, load_csv
+from .data import canonical_sha256, file_sha256, load_csv, to_bars
+from .drift import reference_stats
 from .features import FEATURES, training_frame
 
 MODEL_DIR = os.environ.get("MODEL_DIR", "models")
@@ -55,51 +57,74 @@ def walk_forward(frame, make_model, n_splits=5):
     return metrics(y, p), metrics(y, b)
 
 
-def train_and_register(csv_path, data_version="unversioned", model_dir=MODEL_DIR, cutoff_date=None,
-                       name_prefix="nvda"):
-    """Train all candidates, pick best by walk-forward Brier, fit on all data, save + log to MLflow."""
-    v = load_csv(csv_path)
-    if not v.ok and len(v.valid) < MIN_TRAIN * 2:
-        raise ValueError(f"insufficient valid data: {v.issues[:3]}")
-    df = v.valid if cutoff_date is None else v.valid[v.valid["date"] <= cutoff_date]
-    frame = training_frame(df)
-    if len(frame) < MIN_TRAIN * 2:
-        raise ValueError("insufficient labeled rows")
-    mlflow.set_tracking_uri(MLFLOW_URI)
-    mlflow.set_experiment("nvda-direction")
-    results = {}
-    for name, mk in candidates().items():
-        with mlflow.start_run(run_name=name):
-            m, base = walk_forward(frame, mk)
-            results[name] = (m, base)
-            mlflow.log_params({"model": name, "features": ",".join(FEATURES), "data_version": data_version,
-                               "n_rows": len(frame), "eval": "expanding walk-forward 5 folds on last 40%"})
-            mlflow.log_metrics({f"wf_{k}": x for k, x in m.items()})
-            mlflow.log_metrics({f"baseline_{k}": x for k, x in base.items()})
-    best = min(results, key=lambda k: results[k][0]["brier"])
-    model = candidates()[best]().fit(frame[FEATURES], frame["label"])
-    # label of the last training row uses the next row's close, so the cutoff is that next date
+def log_run(name, params, metrics_, artifact=None):
+    """Log one MLflow run; returns run_id (None if tracking is unreachable)."""
+    try:
+        mlflow.set_tracking_uri(MLFLOW_URI)
+        mlflow.set_experiment("nvda-direction")
+        with mlflow.start_run(run_name=name) as run:
+            mlflow.log_params(params)
+            mlflow.log_metrics(metrics_)
+            if artifact:
+                mlflow.log_artifact(artifact)
+            return run.info.run_id
+    except Exception as e:  # tracking outage must not stop serving
+        print(f"mlflow logging failed: {e}", file=sys.stderr)
+        return None
+
+
+def fit_and_save(frame, df, family, val_metrics, base_metrics, data_version, data_sha256, model_dir):
+    """Fit `family` on all labeled rows, persist the artifact and return its manifest."""
+    model = candidates()[family]().fit(frame[FEATURES], frame["label"])
+    # the last training label uses the next row's close, so the cutoff is that next date
     idx = df.index[df["date"] == frame["date"].iloc[-1]][0]
     trained_through = str(df["date"].iloc[min(idx + 1, len(df) - 1)].date())
-    version = f"{name_prefix}-{time.strftime('%Y%m%d%H%M%S')}-{best}"
+    version = f"nvda-{time.strftime('%Y%m%d%H%M%S')}-{family}-{uuid.uuid4().hex[:6]}"
     os.makedirs(model_dir, exist_ok=True)
     path = os.path.join(model_dir, f"{version}.joblib")
     joblib.dump(model, path)
-    with mlflow.start_run(run_name=f"final-{best}") as run:
-        mlflow.log_params({"model": best, "data_version": data_version, "trained_through": trained_through,
-                           "model_version": version})
-        mlflow.log_metrics({f"wf_{k}": x for k, x in results[best][0].items()})
-        mlflow.log_artifact(path)
-        run_id = run.info.run_id
-    manifest = {"model_version": version, "model_path": path, "model_sha256": file_sha256(path),
-                "trained_through": trained_through, "dataset_sha256": file_sha256(csv_path),
-                "data_version": data_version, "mlflow_run_id": run_id, "family": best,
-                "validation": results[best][0], "baseline": results[best][1]}
-    with open(os.path.join(model_dir, "manifest.json"), "w") as f:
+    run_id = log_run(f"final-{version}", {"model": family, "data_version": data_version,
+                                         "trained_through": trained_through, "model_version": version,
+                                         "data_sha256": data_sha256},
+                     {f"wf_{k}": x for k, x in val_metrics.items()}, path)
+    return {"model_version": version, "model_path": path, "model_sha256": file_sha256(path),
+            "trained_through": trained_through, "dataset_sha256": data_sha256, "data_version": data_version,
+            "mlflow_run_id": run_id, "family": family, "validation": val_metrics, "baseline": base_metrics,
+            "reference": reference_stats(df)}
+
+
+def write_manifest(manifest, model_dir):
+    os.makedirs(model_dir, exist_ok=True)
+    tmp = os.path.join(model_dir, "manifest.json.tmp")
+    with open(tmp, "w") as f:
         json.dump(manifest, f, indent=2)
+    os.replace(tmp, os.path.join(model_dir, "manifest.json"))
+
+
+def train_and_register(csv_path, data_version="unversioned", model_dir=MODEL_DIR, cutoff_date=None, families=None):
+    """Train all candidates, pick best by walk-forward Brier, fit on all data, save + log to MLflow."""
+    v = load_csv(csv_path)
+    df = v.valid if cutoff_date is None else v.valid[v.valid["date"] <= cutoff_date].reset_index(drop=True)
+    frame = training_frame(df)
+    if len(frame) < MIN_TRAIN * 2:
+        raise ValueError("insufficient labeled rows")
+    results = {}
+    for name, mk in candidates().items():
+        if families and name not in families:
+            continue
+        m, base = walk_forward(frame, mk)
+        results[name] = (m, base)
+        log_run(name, {"model": name, "features": ",".join(FEATURES), "data_version": data_version,
+                       "n_rows": len(frame), "eval": "expanding walk-forward 5 folds on last 40%"},
+                {**{f"wf_{k}": x for k, x in m.items()}, **{f"baseline_{k}": x for k, x in base.items()}})
+    best = min(results, key=lambda k: results[k][0]["brier"])
+    manifest = fit_and_save(frame, df, best, results[best][0], results[best][1], data_version,
+                            canonical_sha256(to_bars(df)), model_dir)
+    write_manifest(manifest, model_dir)
     return manifest
 
 
 if __name__ == "__main__":
     csv = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("DATASET_PATH", "data/nvda.csv")
-    print(json.dumps(train_and_register(csv, os.environ.get("DATA_VERSION", "dev")), indent=2))
+    print(json.dumps({k: v for k, v in train_and_register(csv, os.environ.get("DATA_VERSION", "dev")).items()
+                      if k != "reference"}, indent=2))

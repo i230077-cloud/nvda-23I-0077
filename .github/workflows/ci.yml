@@ -48,3 +48,4 @@ jobs:
           tags: |
             ${{ steps.img.outputs.name }}:${{ github.sha }}
             ${{ steps.img.outputs.name }}:latest
+            ${{ steps.img.outputs.name }}:${{ github.ref_name }}

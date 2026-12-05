@@ -97,6 +97,11 @@ message, and restarting the app sent the resolved message (`alertmanager_notific
 counters 0). Redacted procedure and counters: [evidence/alert_delivery.md](evidence/alert_delivery.md). Live delivery counters:
 `http://localhost:9093/metrics`; active alerts: `http://localhost:9093/api/v2/alerts`.
 
+## Container image
+CI publishes every green push on `main` and every `v*` tag to GHCR: `ghcr.io/i230077-cloud/nvda-23i-0077`
+(tags: commit SHA, `latest`, and the branch/tag name, e.g. `v1.0`). The image carries the OCI `source` label, so package access follows
+this repository; set the package visibility in GitHub if others must pull it.
+
 ## Model result (development data)
 Walk-forward Brier 0.2474 vs 0.2498 for the naive baseline. Daily direction is close to a coin flip; the edge is small and is
 reported as such.
@@ -131,4 +136,7 @@ Kept in sync with `git log`; each phase is committed separately. `git log --onel
 | 889471b | fix(ci): valid smoke-test container name and logs on failure; README uses dvc pull to switch data versions |
 | a2918fa | fix(compose): dedicated MLflow healthcheck (inherited app check made it unhealthy) |
 | 49baeed | docs: submission.json, evidence export, challenge.md placeholder, PLAN evolution log, final README |
-| (next)  | docs: Alertmanager->Slack delivery evidence (redacted) |
+| 8ec0847 | docs: Alertmanager->Slack delivery evidence (redacted), README and evidence index updated |
+| 272a415 | build: link GHCR package to the repo (OCI source label) and publish a ref-named image tag |
+| f81ca83 | evidence: archive serving model artifact (SHA-256 matches manifest); mark *.joblib binary |
+| (final) | docs: final commit table and release notes (tagged `v1.0`) |

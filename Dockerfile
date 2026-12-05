@@ -8,6 +8,7 @@ COPY requirements.txt .
 RUN pip install -r requirements.txt && pip install pytest httpx
 COPY src ./src
 COPY tests ./tests
+COPY mock_market ./mock_market
 COPY Makefile pytest.ini ./
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=3s --start-period=60s CMD python -c "import urllib.request as u; u.urlopen('http://localhost:8000/health')"

@@ -71,6 +71,21 @@ services:
     depends_on: [prometheus]
     restart: unless-stopped
 
+  # Development rehearsal only: `docker compose --profile demo up -d mock-market` (see README "Replay rehearsal").
+  mock-market:
+    build: .
+    profiles: ["demo"]
+    command: uvicorn mock_market.server:app --host 0.0.0.0 --port 9000
+    environment:
+      MOCK_TOKEN: ${MOCK_TOKEN:-demo-token}
+      MOCK_ROLL_NO: ${ROLL_NO:-23I-0077}
+      MOCK_SESSION_ID: ${MOCK_SESSION_ID:-demo-01}
+      MOCK_EVENTS: ${MOCK_EVENTS:-45}
+    ports: ["9000:9000"]
+    volumes:
+      - ./data/nvda.csv:/data/nvda.csv:ro
+    restart: "no"
+
 volumes:
   evidence:
   models:

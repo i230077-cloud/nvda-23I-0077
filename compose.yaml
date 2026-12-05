@@ -1,0 +1,74 @@
+services:
+  app:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      ROLL_NO: ${ROLL_NO:-23I-0077}
+      DATA_MODE: ${DATA_MODE:-offline}
+      DATASET_PATH: ${DATASET_PATH:-/data/nvda.csv}
+      MARKET_API_URL: ${MARKET_API_URL:-}
+      MARKET_API_TOKEN: ${MARKET_API_TOKEN:-}
+      SESSION_ID: ${SESSION_ID:-}
+      POLL_SECONDS: ${POLL_SECONDS:-5}
+      BARS_LIMIT: ${BARS_LIMIT:-750}
+      EVIDENCE_PATH: ${EVIDENCE_PATH:-/evidence}
+      MODEL_DIR: /models
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    volumes:
+      - ./data/nvda.csv:/data/nvda.csv:ro
+      - evidence:/evidence
+      - models:/models
+    depends_on: [mlflow]
+    restart: unless-stopped
+
+  mlflow:
+    build: .
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:////mlflow/mlflow.db --artifacts-destination /mlflow/artifacts --allowed-hosts "*" --cors-allowed-origins "*"
+    ports: ["5000:5000"]
+    volumes: [mlflow:/mlflow]
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.52.0
+    ports: ["9090:9090"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+      - prometheus:/prometheus
+    depends_on: [app, alertmanager]
+    restart: unless-stopped
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    ports: ["9093:9093"]
+    environment:
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+    volumes:
+      - ./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager:/alertmanager
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        printf '%s' "$${SLACK_WEBHOOK_URL:-http://localhost:9/unconfigured}" > /tmp/slack_url
+        exec /bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/alertmanager
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana-oss:11.1.0
+    ports: ["3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    depends_on: [prometheus]
+    restart: unless-stopped
+
+volumes:
+  evidence:
+  models:
+  mlflow:
+  prometheus:
+  alertmanager:
+  grafana:

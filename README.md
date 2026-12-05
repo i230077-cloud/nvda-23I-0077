@@ -108,7 +108,8 @@ It creates the VM (e2-standard-2, Ubuntu 24.04), opens only TCP 8000 for the stu
 your private `.env`, and runs `docker compose up --build -d`. Grafana/Prometheus/MLflow stay private; use
 `gcloud compute ssh nvda-mlops -- -L 3000:localhost:3000` to view them. For replay, edit `~/nvda/.env` on the VM
 (`DATA_MODE=replay`, instructor URL/token/session) and run `sudo docker compose up -d`. Delete the VM and firewall rule after grading.
-**Status: scripts written and syntax-checked; not yet run against a real GCP project.**
+Azure alternative (works with Azure for Students credit, run in Azure Cloud Shell): `bash deploy/azure_deploy.sh`.
+**Status: both scripts are written and syntax-checked; neither has been run against a real cloud account yet.**
 
 ## Container image
 CI publishes every green push on `main` and every `v*` tag to GHCR: `ghcr.io/i230077-cloud/nvda-23i-0077`

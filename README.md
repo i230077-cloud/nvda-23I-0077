@@ -9,7 +9,7 @@ Phases 0-8 done. Verified: 46 tests pass (host, inside the container via `make t
 brings up app, MLflow, Prometheus, Alertmanager and Grafana; CI builds and publishes `ghcr.io/i230077-cloud/nvda-23i-0077`.
 **Replay rehearsal (mock, synthetic data):** 45/45 submissions accepted, 232 evidence receipts, drift detected and retrain gated; see [evidence/replay_rehearsal/README.md](evidence/replay_rehearsal/README.md).
 **Not done:** `challenge.md` (placeholder until the instructor issues the
-exercise), replay against the real instructor API (only the mock was used), cloud deployment, Kubernetes bonus. Evidence index: [evidence/README.md](evidence/README.md).
+exercise), replay against the real instructor API (only the mock was used), cloud deployment (VM deploy scripts provided; Azure VM build blocked by Docker->pypi networking, fix documented). Evidence index: [evidence/README.md](evidence/README.md).
 
 ## Project plan
 Full plan, time budget and risks: [PLAN.md](PLAN.md). Rationale, alternatives and the debugging log: [DECISIONS.md](DECISIONS.md).
@@ -154,4 +154,6 @@ Kept in sync with `git log`; each phase is committed separately. `git log --onel
 | 8ec0847 | docs: Alertmanager->Slack delivery evidence (redacted), README and evidence index updated |
 | 272a415 | build: link GHCR package to the repo (OCI source label) and publish a ref-named image tag |
 | f81ca83 | evidence: archive serving model artifact (SHA-256 matches manifest); mark *.joblib binary |
+| k8s | bonus: `k8s/nvda.yaml` (PVC, Deployment with probes, Service) demonstrated on minikube, output in `evidence/k8s_minikube/` |
+| rehearsal 2 | `evidence/replay_rehearsal2/`: fresh-state replay, 45/45 accepted, all 9 Grafana panels populated |
 | (final) | docs: final commit table and release notes (tagged `v1.0`) |

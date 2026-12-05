@@ -1,0 +1,12 @@
+health: {'commit': '5b85c4c2fcf5d32d4f68aaef345c53096359b2f1', 'database': 'ok', 'version': '11.1.0'}
+datasource: {'details': {'application': 'Prometheus', 'features': {'rulerApiEnabled': False}}, 'message': 'Successfully queried the Prometheus API.', 'status': 'OK'}
+dashboard: NVDA Market Intelligence - Operations | 9 panels | refresh 10s
+ [1] Data quality: validation failures            timeseries -> 1 series ['0']
+ [2] Drift detected (0/1)                         stat       -> 1 series ['1']
+ [3] Drift PSI per feature (threshold 0.25)       timeseries -> 3 series ['0.5746606318695002', '0.697265879146679', '5.562342446777391']
+ [4] Predictions accepted                         timeseries -> 2 series ['44', '1']
+ [5] Submission failures                          timeseries -> 1 series ['0']
+ [6] Prediction latency p95 / p50                 timeseries -> 1 series ['NaN'] | 1 series ['NaN']
+ [7] Model lifecycle: retrains by outcome         timeseries -> 3 series ['0', '1', '0'] | 1 series ['0']
+ [8] Serving model version                        table      -> 1 series ['1']
+ [9] Rolling Brier (matured) and matured labels   timeseries -> 1 series ['0.23011197449731496'] | 1 series ['43']

@@ -1,0 +1,25 @@
+  - Using image gcr.io/k8s-minikube/storage-provisioner:v5
+* Enabled addons: storage-provisioner, default-storageclass
+* Done! kubectl is now configured to use "minikube" cluster and "default" namespace by default
+configmap/nvda-data created
+persistentvolumeclaim/nvda-state created
+deployment.apps/nvda-app created
+service/nvda-app created
+Waiting for deployment "nvda-app" rollout to finish: 0 of 1 updated replicas are available...
+deployment "nvda-app" successfully rolled out
+NAME                          READY   STATUS    RESTARTS   AGE
+pod/nvda-app-b786ddcd-pzfrd   1/1     Running   0          17s
+
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/kubernetes   ClusterIP   10.96.0.1       <none>        443/TCP    52s
+service/nvda-app     ClusterIP   10.109.155.28   <none>        8000/TCP   17s
+
+NAME                               STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/nvda-state   Bound    pvc-c298257b-69d6-44ec-8066-e46fa3fbfb03   1Gi        RWO            standard       <unset>                 17s
+{"ready":true,"model_version":"nvda-20261205083827-hgb-c2f1fa"}
+{"schema_version":"1.0","roll_no":"23I-0077","session_id":"offline","event_id":null,"symbol":"NVDA","as_of":"2018-02-07","target_date":null,"status":"PREDICTED","direction":"UP","probability_up":0.5241704195122519,"model_version":"nvda-20261205083827-hgb-c2f1fa","model_sha256":"3ce4c781ea5170100661f
+deployment.apps/nvda-app scaled
+deployment.apps/nvda-app scaled
+Waiting for deployment "nvda-app" rollout to finish: 0 of 1 updated replicas are available...
+Waiting for deployment "nvda-app" rollout to finish: 0 of 1 updated replicas are available...
+deployment "nvda-app" successfully rolled out

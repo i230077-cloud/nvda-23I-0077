@@ -1,0 +1,53 @@
+# Bonus: Kubernetes deployment of the student API. Single replica on purpose: the agent keeps state.json and an
+# evidence outbox on the PVC, so two replicas would double-submit. Scale-out would need leader election (see DECISIONS.md).
+# Local demo: minikube start; minikube image load nvda-23i-0077-app:latest; kubectl create configmap nvda-data --from-file=nvda.csv=data/nvda.csv; kubectl apply -f k8s/nvda.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: nvda-state}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: nvda-app, labels: {app: nvda}}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: nvda}}
+  template:
+    metadata: {labels: {app: nvda}}
+    spec:
+      containers:
+        - name: app
+          image: nvda-23i-0077-app:latest   # or ghcr.io/i230077-cloud/nvda-23i-0077:latest
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8000}]
+          env:
+            - {name: ROLL_NO, value: "23I-0077"}
+            - {name: DATA_MODE, value: "offline"}
+            - {name: DATASET_PATH, value: "/data/nvda.csv"}
+            - {name: EVIDENCE_PATH, value: "/state/evidence"}
+            - {name: MODEL_DIR, value: "/state/models"}
+            - {name: MLFLOW_TRACKING_URI, value: "sqlite:////state/mlflow.db"}
+          volumeMounts:
+            - {name: state, mountPath: /state}
+            - {name: data, mountPath: /data, readOnly: true}
+          startupProbe: {httpGet: {path: /health, port: 8000}, failureThreshold: 30, periodSeconds: 5}
+          readinessProbe: {httpGet: {path: /ready, port: 8000}, periodSeconds: 10}
+          livenessProbe: {httpGet: {path: /health, port: 8000}, periodSeconds: 15}
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {cpu: "1", memory: 1Gi}
+      volumes:
+        - name: data
+          configMap: {name: nvda-data}
+        - name: state
+          persistentVolumeClaim: {claimName: nvda-state}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: nvda-app}
+spec:
+  selector: {app: nvda}
+  ports: [{port: 8000, targetPort: 8000}]

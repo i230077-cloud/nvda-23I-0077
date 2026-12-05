@@ -48,7 +48,7 @@ Full plan, time budget and risks: [PLAN.md](PLAN.md). Rationale, alternatives an
 - tag `data-v1`: first 1000 sessions (initial training snapshot)
 - tag `data-v2`: all 1259 sessions (changed snapshot)
 
-Reproduce a version: `git checkout data-v1 && dvc checkout` (return with `git checkout main && dvc checkout`).
+Reproduce a version: `git checkout data-v1 && dvc pull` (return with `git checkout main && dvc pull`).
 After a fresh clone run `dvc pull` first.
 
 ## Start

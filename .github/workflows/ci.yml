@@ -29,9 +29,9 @@ jobs:
         with: {context: ., push: false, load: true, tags: "nvda-app:ci"}
       - name: Smoke test container
         run: |
-          docker run -d --name t -e DATA_MODE=offline -p 8000:8000 nvda-app:ci
+          docker run -d --name nvda-smoke -e DATA_MODE=offline -p 8000:8000 nvda-app:ci
           for i in $(seq 1 30); do curl -sf localhost:8000/health && break || sleep 2; done
-          curl -sf localhost:8000/health
+          curl -sf localhost:8000/health || { docker logs nvda-smoke; exit 1; }
       - name: Log in to GHCR
         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         uses: docker/login-action@v3

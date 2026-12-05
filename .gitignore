@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+mlruns/
+mlflow.db
+/data/nvda.csv
+/models/

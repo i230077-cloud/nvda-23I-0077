@@ -81,6 +81,11 @@ services:
       MOCK_ROLL_NO: ${ROLL_NO:-23I-0077}
       MOCK_SESSION_ID: ${MOCK_SESSION_ID:-demo-01}
       MOCK_EVENTS: ${MOCK_EVENTS:-45}
+      MOCK_INTERVAL: ${MOCK_INTERVAL:-8}
+      MOCK_WINDOW: ${MOCK_WINDOW:-6}
+      MOCK_WARMUP_WAIT: ${MOCK_WARMUP_WAIT:-60}
+      MOCK_SHIFT_AT: ${MOCK_SHIFT_AT:-6}
+      MOCK_CORRUPT_EVENTS: ${MOCK_CORRUPT_EVENTS:-3}
     ports: ["9000:9000"]
     volumes:
       - ./data/nvda.csv:/data/nvda.csv:ro

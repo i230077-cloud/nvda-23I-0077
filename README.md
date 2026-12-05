@@ -7,8 +7,9 @@ quality gate and reports operational evidence. Simulated research service only: 
 ## Status
 Phases 0-8 done. Verified: 46 tests pass (host, inside the container via `make test`, and in GitHub Actions); `docker compose up`
 brings up app, MLflow, Prometheus, Alertmanager and Grafana; CI builds and publishes `ghcr.io/i230077-cloud/nvda-23i-0077`.
+**Replay rehearsal (mock, synthetic data):** 45/45 submissions accepted, 232 evidence receipts, drift detected and retrain gated; see [evidence/replay_rehearsal/README.md](evidence/replay_rehearsal/README.md).
 **Not done:** `challenge.md` (placeholder until the instructor issues the
-exercise), replay against the real instructor API, Kubernetes bonus. Evidence index: [evidence/README.md](evidence/README.md).
+exercise), replay against the real instructor API (only the mock was used), cloud deployment, Kubernetes bonus. Evidence index: [evidence/README.md](evidence/README.md).
 
 ## Project plan
 Full plan, time budget and risks: [PLAN.md](PLAN.md). Rationale, alternatives and the debugging log: [DECISIONS.md](DECISIONS.md).

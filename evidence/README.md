@@ -13,5 +13,6 @@ snapshots) are written to the `evidence` Docker volume and must be exported afte
 | `prediction_latest.offline.json` | `GET /prediction/latest` from the running service |
 | `metrics.snapshot.txt` | `GET /metrics` Prometheus exposition from the running service |
 | `alert_delivery.md` | redacted Alertmanager -> Slack delivery evidence (firing + resolved, 0 failures) |
+| `replay_rehearsal/` | full replay rehearsal against the HTTP mock: 45/45 submissions accepted, 232 evidence receipts, drift -> retrain -> gate (see its README for caveats) |
 | `test_run.container.txt` | output of `docker compose exec app make test` (46 passed) |
 

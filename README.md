@@ -9,7 +9,7 @@ Phases 0-8 done. Verified: 46 tests pass (host, inside the container via `make t
 brings up app, MLflow, Prometheus, Alertmanager and Grafana; CI builds and publishes `ghcr.io/i230077-cloud/nvda-23i-0077`.
 **Replay rehearsal (mock, synthetic data):** 45/45 submissions accepted, 232 evidence receipts, drift detected and retrain gated; see [evidence/replay_rehearsal/README.md](evidence/replay_rehearsal/README.md).
 **Not done:** `challenge.md` (placeholder until the instructor issues the
-exercise), replay against the real instructor API (only the mock was used), cloud deployment (VM deploy scripts provided; Azure VM build blocked by Docker->pypi networking, fix documented). Evidence index: [evidence/README.md](evidence/README.md).
+exercise), replay against the real instructor API (only the mock was used), cloud deployment (live on an Azure VM, see below). Evidence index: [evidence/README.md](evidence/README.md).
 
 ## Project plan
 Full plan, time budget and risks: [PLAN.md](PLAN.md). Rationale, alternatives and the debugging log: [DECISIONS.md](DECISIONS.md).
@@ -98,7 +98,13 @@ message, and restarting the app sent the resolved message (`alertmanager_notific
 counters 0). Redacted procedure and counters: [evidence/alert_delivery.md](evidence/alert_delivery.md). Live delivery counters:
 `http://localhost:9093/metrics`; active alerts: `http://localhost:9093/api/v2/alerts`.
 
-## Cloud deployment (Google Compute Engine)
+## Live deployment (Azure VM, Central India)
+Student API: **http://20.204.2.138:8000** (`/health`, `/ready`, `/prediction/latest`, `/agent/status`, `/metrics`, `/` with the "Get notified" popup).
+The VM runs the full compose stack from the CI-published image `ghcr.io/i230077-cloud/nvda-23i-0077:latest` (a `compose.override.yaml` on the VM
+swaps `build` for `image`, because building on the VM failed on pip/pypi timeouts). Only port 8000 is public; Grafana/Prometheus/MLflow are reachable by SSH tunnel.
+Verified 2026-12-05: `/ready` -> `{"ready":true}`, `/prediction/latest` returns a `PREDICTED` envelope. Teardown after grading: `az group delete -n nvda-rg2 --yes --no-wait`.
+
+## Cloud deployment scripts (Google Compute Engine / Azure)
 One small VM runs the same compose stack (the replay agent must stay up for the whole session, so a serverless/scale-to-zero
 service is a poor fit). From a machine with `gcloud` logged in (or Google Cloud Shell, uploading `nvda-bundle.tar.gz`):
 ```

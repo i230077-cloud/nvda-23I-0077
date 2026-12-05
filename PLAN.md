@@ -44,4 +44,16 @@ instructor API, automatic predict → submit → drift check → retrain → gat
 | Leakage | Dedicated pytest asserting features at t never use t+1 data |
 
 ## Evolution log
-Updated at the end of each phase; see "Commit history" in README.md.
+Updated at the end of each phase; see "Commit history" in README.md. The text above is the initial plan and is kept unchanged.
+
+| Phase | What actually happened vs. the plan |
+|---|---|
+| 0 | As planned. Roll number `23I-0077` was inferred from the folder name; repo created locally first. |
+| 1 | As planned. v1/v2 DVC snapshots are "first 1000 sessions" and "all 1259" because no other changed data exists. A CRLF conversion later corrupted the v2 object in Git (found by CI `dvc pull`), fixed in `dda9ca9`, tag `data-v2` moved. |
+| 2 | As planned. Edge over the naive baseline is small (Brier 0.2474 vs 0.2498) and reported honestly. |
+| 3-5 | Built together because the agent, API and lifecycle share state. Promotion margin raised from 0.002 to 0.01 after a test showed a noise-level promotion; model version names got a random suffix after a collision bug. |
+| 6 | Compose stack verified with Docker Engine in WSL; native Prometheus/Grafana had to be stopped to free ports 9090/3000. MLflow service got its own healthcheck. |
+| 7 | First CI run failed (`dvc pull`, corrupted object), second failed (invalid container name in the smoke test); third run passed tests, build, smoke test and GHCR publish. |
+| 8 | `submission.json`, `evidence/` (model manifest, MLflow run export, offline traces, metrics snapshot), DECISIONS.md, prompts.jsonl written. `challenge.md` is a placeholder until the instructor's exercise is issued. |
+
+Not done / deferred: Slack alert delivery evidence (needs a webhook), Kubernetes bonus, replay against the real instructor API.

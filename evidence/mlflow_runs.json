@@ -1,0 +1,202 @@
+{
+  "experiment": "nvda-direction",
+  "n_runs": 9,
+  "note": "Exported from the compose MLflow server (http://localhost:5000). data_version identifies the DVC snapshot (data-v1 = 1000 sessions, data-v2 = 1259) or a file hash for the serving model.",
+  "runs": [
+    {
+      "run_id": "17954a7617a54c73850327782739246f",
+      "run_name": "logreg",
+      "status": "FINISHED",
+      "start_time_ms": 1796449796614,
+      "params": {
+        "model": "logreg",
+        "features": "ret1,ret2,ret5,ret10,vol5,vol20,range1,gap,vol_z20,ma_ratio10,mom_dir5",
+        "data_version": "sha256:7d6111d0d9ec",
+        "n_rows": "1238",
+        "eval": "expanding walk-forward 5 folds on last 40%"
+      },
+      "metrics": {
+        "wf_brier": 0.247995,
+        "wf_logloss": 0.691878,
+        "wf_accuracy": 0.540323,
+        "wf_balanced_accuracy": 0.488634,
+        "baseline_brier": 0.249804,
+        "baseline_logloss": 0.693039,
+        "baseline_accuracy": 0.52621,
+        "baseline_balanced_accuracy": 0.511424
+      }
+    },
+    {
+      "run_id": "824e3387a2c34a6d91474c7e82296702",
+      "run_name": "hgb",
+      "status": "FINISHED",
+      "start_time_ms": 1796449798242,
+      "params": {
+        "model": "hgb",
+        "features": "ret1,ret2,ret5,ret10,vol5,vol20,range1,gap,vol_z20,ma_ratio10,mom_dir5",
+        "data_version": "sha256:7d6111d0d9ec",
+        "n_rows": "1238",
+        "eval": "expanding walk-forward 5 folds on last 40%"
+      },
+      "metrics": {
+        "wf_brier": 0.24735,
+        "wf_logloss": 0.687858,
+        "wf_accuracy": 0.564516,
+        "wf_balanced_accuracy": 0.510302,
+        "baseline_brier": 0.249804,
+        "baseline_logloss": 0.693039,
+        "baseline_accuracy": 0.52621,
+        "baseline_balanced_accuracy": 0.511424
+      }
+    },
+    {
+      "run_id": "622257eb73e64b8883a6f004a146e9ef",
+      "run_name": "final-nvda-20261205054958-hgb-d3ce8f",
+      "status": "FINISHED",
+      "start_time_ms": 1796449798725,
+      "params": {
+        "model": "hgb",
+        "data_version": "sha256:7d6111d0d9ec",
+        "trained_through": "2018-02-07",
+        "model_version": "nvda-20261205054958-hgb-d3ce8f",
+        "data_sha256": "6037638e0fd9636d2809a520d7210c8c74c55f47d76f0d87f249b85ff44acbd8"
+      },
+      "metrics": {
+        "wf_brier": 0.24735,
+        "wf_logloss": 0.687858,
+        "wf_accuracy": 0.564516,
+        "wf_balanced_accuracy": 0.510302
+      }
+    },
+    {
+      "run_id": "ba484443aa7d4c09825628760d4525d1",
+      "run_name": "logreg",
+      "status": "FINISHED",
+      "start_time_ms": 1796450711242,
+      "params": {
+        "model": "logreg",
+        "features": "ret1,ret2,ret5,ret10,vol5,vol20,range1,gap,vol_z20,ma_ratio10,mom_dir5",
+        "data_version": "data-v1",
+        "n_rows": "979",
+        "eval": "expanding walk-forward 5 folds on last 40%"
+      },
+      "metrics": {
+        "wf_brier": 0.253361,
+        "wf_logloss": 0.704199,
+        "wf_accuracy": 0.520408,
+        "wf_balanced_accuracy": 0.482446,
+        "baseline_brier": 0.251576,
+        "baseline_logloss": 0.696463,
+        "baseline_accuracy": 0.538265,
+        "baseline_balanced_accuracy": 0.490415
+      }
+    },
+    {
+      "run_id": "229a136892c54e05a73d4ced9baf8d9e",
+      "run_name": "hgb",
+      "status": "FINISHED",
+      "start_time_ms": 1796450713682,
+      "params": {
+        "model": "hgb",
+        "features": "ret1,ret2,ret5,ret10,vol5,vol20,range1,gap,vol_z20,ma_ratio10,mom_dir5",
+        "data_version": "data-v1",
+        "n_rows": "979",
+        "eval": "expanding walk-forward 5 folds on last 40%"
+      },
+      "metrics": {
+        "wf_brier": 0.247548,
+        "wf_logloss": 0.688238,
+        "wf_accuracy": 0.558673,
+        "wf_balanced_accuracy": 0.494794,
+        "baseline_brier": 0.251576,
+        "baseline_logloss": 0.696463,
+        "baseline_accuracy": 0.538265,
+        "baseline_balanced_accuracy": 0.490415
+      }
+    },
+    {
+      "run_id": "ca19c3cce63c4690b32cbbb90c6e9a4e",
+      "run_name": "final-nvda-20261205060514-hgb-65bd1c",
+      "status": "FINISHED",
+      "start_time_ms": 1796450714423,
+      "params": {
+        "model": "hgb",
+        "data_version": "data-v1",
+        "trained_through": "2017-01-27",
+        "model_version": "nvda-20261205060514-hgb-65bd1c",
+        "data_sha256": "15b1bff775cbc0267c5cd64578bcde606fea220ff40acb47a87dcc4bc60af4b5"
+      },
+      "metrics": {
+        "wf_brier": 0.247548,
+        "wf_logloss": 0.688238,
+        "wf_accuracy": 0.558673,
+        "wf_balanced_accuracy": 0.494794
+      }
+    },
+    {
+      "run_id": "2741a29227b640e2ae59274ac1e2dfeb",
+      "run_name": "logreg",
+      "status": "FINISHED",
+      "start_time_ms": 1796450717999,
+      "params": {
+        "model": "logreg",
+        "features": "ret1,ret2,ret5,ret10,vol5,vol20,range1,gap,vol_z20,ma_ratio10,mom_dir5",
+        "data_version": "data-v2",
+        "n_rows": "1238",
+        "eval": "expanding walk-forward 5 folds on last 40%"
+      },
+      "metrics": {
+        "wf_brier": 0.247995,
+        "wf_logloss": 0.691878,
+        "wf_accuracy": 0.540323,
+        "wf_balanced_accuracy": 0.488634,
+        "baseline_brier": 0.249804,
+        "baseline_logloss": 0.693039,
+        "baseline_accuracy": 0.52621,
+        "baseline_balanced_accuracy": 0.511424
+      }
+    },
+    {
+      "run_id": "ba6098dd9a8e4409bc227db03cf48ce4",
+      "run_name": "hgb",
+      "status": "FINISHED",
+      "start_time_ms": 1796450719883,
+      "params": {
+        "model": "hgb",
+        "features": "ret1,ret2,ret5,ret10,vol5,vol20,range1,gap,vol_z20,ma_ratio10,mom_dir5",
+        "data_version": "data-v2",
+        "n_rows": "1238",
+        "eval": "expanding walk-forward 5 folds on last 40%"
+      },
+      "metrics": {
+        "wf_brier": 0.24735,
+        "wf_logloss": 0.687858,
+        "wf_accuracy": 0.564516,
+        "wf_balanced_accuracy": 0.510302,
+        "baseline_brier": 0.249804,
+        "baseline_logloss": 0.693039,
+        "baseline_accuracy": 0.52621,
+        "baseline_balanced_accuracy": 0.511424
+      }
+    },
+    {
+      "run_id": "312b653b972740deb5d3bab05d36a330",
+      "run_name": "final-nvda-20261205060520-hgb-44ae00",
+      "status": "FINISHED",
+      "start_time_ms": 1796450720472,
+      "params": {
+        "model": "hgb",
+        "data_version": "data-v2",
+        "trained_through": "2018-02-07",
+        "model_version": "nvda-20261205060520-hgb-44ae00",
+        "data_sha256": "6037638e0fd9636d2809a520d7210c8c74c55f47d76f0d87f249b85ff44acbd8"
+      },
+      "metrics": {
+        "wf_brier": 0.24735,
+        "wf_logloss": 0.687858,
+        "wf_accuracy": 0.564516,
+        "wf_balanced_accuracy": 0.510302
+      }
+    }
+  ]
+}

@@ -5,8 +5,10 @@ instructor API, submits one prediction (or abstention) per event, detects drift/
 quality gate and reports operational evidence. Simulated research service only: not investment advice, no guarantee of returns.
 
 ## Status
-Phases 0-7 done and verified locally (tests + `docker compose up`). Phase 8 (final docs/evidence) in progress.
-Not yet done: Slack alert delivery evidence (needs a real webhook), `challenge.md` (issued during the lab), Kubernetes bonus.
+Phases 0-8 done. Verified: 46 tests pass (host, inside the container via `make test`, and in GitHub Actions); `docker compose up`
+brings up app, MLflow, Prometheus, Alertmanager and Grafana; CI builds and publishes `ghcr.io/i230077-cloud/nvda-23i-0077`.
+**Not done:** Slack alert delivery evidence (needs a real webhook), `challenge.md` (placeholder until the instructor issues the
+exercise), replay against the real instructor API, Kubernetes bonus. Evidence index: [evidence/README.md](evidence/README.md).
 
 ## Project plan
 Full plan, time budget and risks: [PLAN.md](PLAN.md). Rationale, alternatives and the debugging log: [DECISIONS.md](DECISIONS.md).
@@ -20,8 +22,8 @@ Full plan, time budget and risks: [PLAN.md](PLAN.md). Rationale, alternatives an
 | 4 | Agent: replay listener, idempotent submit, evidence logs, mock server | done |
 | 5 | Drift, auto-retrain, quality gate, promotion/rollback | done |
 | 6 | Docker, Compose, Prometheus/Grafana/Alertmanager | done (Slack evidence pending webhook) |
-| 7 | GitHub Actions: test, build, publish image | done (first CI run pending) |
-| 8 | DECISIONS.md, prompts.jsonl, submission.json, challenge.md | in progress |
+| 7 | GitHub Actions: test, build, publish image | done (green on `889471b`) |
+| 8 | DECISIONS.md, prompts.jsonl, submission.json, evidence/, challenge.md | done except challenge.md content |
 
 ## Architecture
 ```
@@ -100,7 +102,8 @@ reported as such.
 - No guarantee of returns; research service only. Expect probabilities near 0.5 and Brier close to the baseline.
 - Drift thresholds are fixed heuristics validated on synthetic shifts, not on real replay data.
 - A dropped invalid row slightly perturbs rolling-window features.
-- Slack delivery, CI run and GHCR publication were not demonstrated end-to-end at the time of writing.
+- Slack delivery was not demonstrated (no webhook available); replay was only tested against a local mock of the contract.
+- The GHCR image is private by default; change package visibility if others must pull it.
 
 ## Commit history
 Kept in sync with `git log`; each phase is committed separately. `git log --oneline` is authoritative.
@@ -120,4 +123,8 @@ Kept in sync with `git log`; each phase is committed separately. `git log --onel
 | 4298422 | feat(api): health, ready, prediction/latest, metrics and agent/status endpoints with contract tests |
 | 5dfa1bb | feat(devops): Dockerfile, Compose stack, Prometheus/Alertmanager/Grafana configs, CI workflow, Makefile |
 | c34e102 | docs: add DECISIONS.md (policy rationale, risks, debugging log) and prompts.jsonl |
-| (next)  | build: install make in image, mount data for in-container tests; README with run/test/train/architecture |
+| dda9ca9 | fix(data): restore byte-exact DVC v2 object (CRLF conversion had corrupted its hash, breaking dvc pull in CI) |
+| e2464ea | build: install make in image, mount data for in-container tests; README with run/test/train/architecture |
+| 889471b | fix(ci): valid smoke-test container name and logs on failure; README uses dvc pull to switch data versions |
+| a2918fa | fix(compose): dedicated MLflow healthcheck (inherited app check made it unhealthy) |
+| (next)  | docs: submission.json, evidence export, challenge.md placeholder, PLAN evolution log, final README |

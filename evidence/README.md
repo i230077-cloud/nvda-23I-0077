@@ -11,6 +11,6 @@ snapshots) are written to the `evidence` Docker volume and must be exported afte
 | `agent_events.offline.jsonl` | agent trace of the offline start-up (train, promote initial model, validate, drift check, predict) |
 | `prediction_latest.offline.json` | `GET /prediction/latest` from the running service |
 | `metrics.snapshot.txt` | `GET /metrics` Prometheus exposition from the running service |
+| `alert_delivery.md` | redacted Alertmanager -> Slack delivery evidence (firing + resolved, 0 failures) |
 | `test_run.container.txt` | output of `docker compose exec app make test` (46 passed) |
 
-Slack/Alertmanager delivery evidence is not present: it requires a real `SLACK_WEBHOOK_URL`.

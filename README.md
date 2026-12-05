@@ -7,7 +7,7 @@ quality gate and reports operational evidence. Simulated research service only: 
 ## Status
 Phases 0-8 done. Verified: 46 tests pass (host, inside the container via `make test`, and in GitHub Actions); `docker compose up`
 brings up app, MLflow, Prometheus, Alertmanager and Grafana; CI builds and publishes `ghcr.io/i230077-cloud/nvda-23i-0077`.
-**Not done:** Slack alert delivery evidence (needs a real webhook), `challenge.md` (placeholder until the instructor issues the
+**Not done:** `challenge.md` (placeholder until the instructor issues the
 exercise), replay against the real instructor API, Kubernetes bonus. Evidence index: [evidence/README.md](evidence/README.md).
 
 ## Project plan
@@ -91,8 +91,11 @@ Persistent under `EVIDENCE_PATH` (`/evidence` volume): `predictions.jsonl`, `age
 `models/promotions.jsonl`. Details of every policy are in [DECISIONS.md](DECISIONS.md).
 
 ### Alert evidence
-Set `SLACK_WEBHOOK_URL` in `.env` (never commit it), then trigger a rule, e.g. send a malformed snapshot in a local mock run.
-Alertmanager delivery is visible at `http://localhost:9093/api/v2/alerts` and in `alertmanager_notifications_total{integration="slack"}`.
+Set `SLACK_WEBHOOK_URL=<incoming webhook>` in `.env` (git-ignored, never commit it) and run `docker compose up -d`.
+Delivery was demonstrated with a real alert: stopping the app fired Prometheus rule `NvdaAppDown`, Alertmanager sent the Slack
+message, and restarting the app sent the resolved message (`alertmanager_notifications_total{integration="slack"} 2`, all failure
+counters 0). Redacted procedure and counters: [evidence/alert_delivery.md](evidence/alert_delivery.md). Live delivery counters:
+`http://localhost:9093/metrics`; active alerts: `http://localhost:9093/api/v2/alerts`.
 
 ## Model result (development data)
 Walk-forward Brier 0.2474 vs 0.2498 for the naive baseline. Daily direction is close to a coin flip; the edge is small and is
@@ -102,7 +105,7 @@ reported as such.
 - No guarantee of returns; research service only. Expect probabilities near 0.5 and Brier close to the baseline.
 - Drift thresholds are fixed heuristics validated on synthetic shifts, not on real replay data.
 - A dropped invalid row slightly perturbs rolling-window features.
-- Slack delivery was not demonstrated (no webhook available); replay was only tested against a local mock of the contract.
+- Replay was only tested against a local mock of the contract. Slack delivery is evidenced by Alertmanager counters; confirming the messages in the channel is done by the channel owner.
 - The GHCR image is private by default; change package visibility if others must pull it.
 
 ## Commit history
@@ -127,4 +130,5 @@ Kept in sync with `git log`; each phase is committed separately. `git log --onel
 | e2464ea | build: install make in image, mount data for in-container tests; README with run/test/train/architecture |
 | 889471b | fix(ci): valid smoke-test container name and logs on failure; README uses dvc pull to switch data versions |
 | a2918fa | fix(compose): dedicated MLflow healthcheck (inherited app check made it unhealthy) |
-| (next)  | docs: submission.json, evidence export, challenge.md placeholder, PLAN evolution log, final README |
+| 49baeed | docs: submission.json, evidence export, challenge.md placeholder, PLAN evolution log, final README |
+| (next)  | docs: Alertmanager->Slack delivery evidence (redacted) |

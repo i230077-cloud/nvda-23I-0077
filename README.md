@@ -97,6 +97,19 @@ message, and restarting the app sent the resolved message (`alertmanager_notific
 counters 0). Redacted procedure and counters: [evidence/alert_delivery.md](evidence/alert_delivery.md). Live delivery counters:
 `http://localhost:9093/metrics`; active alerts: `http://localhost:9093/api/v2/alerts`.
 
+## Cloud deployment (Google Compute Engine)
+One small VM runs the same compose stack (the replay agent must stay up for the whole session, so a serverless/scale-to-zero
+service is a poor fit). From a machine with `gcloud` logged in (or Google Cloud Shell, uploading `nvda-bundle.tar.gz`):
+```
+bash deploy/make_bundle.sh                    # repo at HEAD + data/nvda.csv (no .env)
+PROJECT=<gcp-project-id> bash deploy/gcp_deploy.sh
+```
+It creates the VM (e2-standard-2, Ubuntu 24.04), opens only TCP 8000 for the student API, installs Docker, uploads the bundle and
+your private `.env`, and runs `docker compose up --build -d`. Grafana/Prometheus/MLflow stay private; use
+`gcloud compute ssh nvda-mlops -- -L 3000:localhost:3000` to view them. For replay, edit `~/nvda/.env` on the VM
+(`DATA_MODE=replay`, instructor URL/token/session) and run `sudo docker compose up -d`. Delete the VM and firewall rule after grading.
+**Status: scripts written and syntax-checked; not yet run against a real GCP project.**
+
 ## Container image
 CI publishes every green push on `main` and every `v*` tag to GHCR: `ghcr.io/i230077-cloud/nvda-23i-0077`
 (tags: commit SHA, `latest`, and the branch/tag name, e.g. `v1.0`). The image carries the OCI `source` label, so package access follows
